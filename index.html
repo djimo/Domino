@@ -1,0 +1,1555 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0a0a14">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon-72.png">
+  <link rel="apple-touch-icon" sizes="152x152" href="icon-152.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="icon-192.png">
+  <link rel="apple-touch-icon" sizes="167x167" href="icon-192.png">
+  <title>دومينو - حاسبة النقاط</title>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #0a0a14;
+      --bg-mid: #0d1b2a;
+      --bg-light: #12121f;
+      --blue: #00d4ff;
+      --orange: #ff6b35;
+      --gold: #ffd700;
+      --green: #00c853;
+      --danger: #ff1744;
+      --text: #e0e0e0;
+      --text-dim: #888;
+      --card-bg: rgba(255,255,255,0.05);
+      --card-border: rgba(255,255,255,0.08);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Tajawal', sans-serif;
+      background: linear-gradient(180deg, var(--bg-dark) 0%, var(--bg-mid) 50%, var(--bg-light) 100%);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Animations */
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-12px); }
+    }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 20px rgba(255,215,0,0.3); }
+      50% { box-shadow: 0 0 40px rgba(255,215,0,0.6), 0 0 60px rgba(255,215,0,0.2); }
+    }
+    @keyframes shine {
+      0% { background-position: -200% center; }
+      100% { background-position: 200% center; }
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.5); opacity: 0; }
+      70% { transform: scale(1.1); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+    @keyframes slideInRight { from { transform: translateX(100%); } to { transform: translateX(0); } }
+    @keyframes ripple {
+      to { transform: scale(4); opacity: 0; }
+    }
+    @keyframes confettiFall {
+      0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+    }
+    @keyframes confettiExplode {
+      0% { transform: translate(0,0) scale(1); opacity: 1; }
+      100% { transform: translate(var(--tx), var(--ty)) scale(0); opacity: 0; }
+    }
+
+    .screen { display: none; min-height: 100vh; animation: fadeIn 0.4s ease; }
+    .screen.active { display: flex; flex-direction: column; }
+
+    /* Start Screen */
+    #startScreen { align-items: center; justify-content: center; padding: 24px; text-align: center; }
+    .logo-domino {
+      width: 100px; height: 100px;
+      background: linear-gradient(135deg, var(--blue), var(--orange));
+      border-radius: 20px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 48px; font-weight: 800;
+      margin-bottom: 24px;
+      animation: float 3s ease-in-out infinite;
+      box-shadow: 0 10px 40px rgba(0,212,255,0.2);
+    }
+    .app-title {
+      font-size: 2.5rem; font-weight: 800;
+      background: linear-gradient(90deg, var(--blue), var(--orange));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 8px;
+    }
+    .app-subtitle { color: var(--text-dim); margin-bottom: 32px; font-size: 1rem; }
+
+    .input-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      padding: 28px;
+      width: 100%; max-width: 380px;
+      backdrop-filter: blur(10px);
+    }
+    .input-group { margin-bottom: 20px; text-align: right; }
+    .input-group label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 500;
+      font-size: 0.9rem;
+    }
+    .input-group label.blue { color: var(--blue); }
+    .input-group label.orange { color: var(--orange); }
+    .input-group input {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--card-border);
+      background: rgba(0,0,0,0.3);
+      color: var(--text);
+      font-family: 'Tajawal', sans-serif;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .input-group input:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(0,212,255,0.1);
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 16px;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(135deg, var(--blue), #0099cc);
+      color: #fff;
+      font-family: 'Tajawal', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.1s, box-shadow 0.2s;
+    }
+    .btn-primary:hover { box-shadow: 0 4px 20px rgba(0,212,255,0.3); }
+    .btn-primary:active { transform: scale(0.97); }
+    .ripple {
+      position: absolute; border-radius: 50%;
+      background: rgba(255,255,255,0.4);
+      transform: scale(0);
+      animation: ripple 0.6s linear;
+      pointer-events: none;
+    }
+
+    .signature {
+      margin-top: 24px;
+      color: var(--text-dim);
+      font-size: 0.8rem;
+      text-align: center;
+      opacity: 0.7;
+    }
+    .signature span {
+      background: linear-gradient(90deg, var(--blue), var(--orange));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      font-weight: 700;
+    }
+
+    /* Game Screen */
+    #gameScreen { padding-bottom: 20px; }
+    .app-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 16px 20px;
+      background: rgba(10,10,20,0.8);
+      backdrop-filter: blur(10px);
+      position: sticky; top: 0; z-index: 100;
+      border-bottom: 1px solid var(--card-border);
+    }
+    .app-bar-title { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.1rem; }
+    .app-bar-actions { display: flex; gap: 8px; align-items: center; }
+    .icon-btn {
+      width: 40px; height: 40px;
+      border-radius: 10px;
+      border: 1px solid var(--card-border);
+      background: var(--card-bg);
+      color: var(--text);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      font-size: 1.1rem;
+      transition: background 0.2s, transform 0.1s;
+    }
+    .icon-btn:hover { background: rgba(255,255,255,0.1); }
+    .icon-btn:active { transform: scale(0.92); }
+
+    .score-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      padding: 20px;
+    }
+    .score-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 20px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.3s;
+    }
+    .score-card.winner {
+      border-color: var(--gold);
+      animation: pulseGlow 2s ease-in-out infinite;
+    }
+    .score-card.winner .team-name {
+      background: linear-gradient(90deg, var(--gold), #ffaa00);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .team-name { font-size: 0.95rem; font-weight: 700; margin-bottom: 8px; }
+    .team-score {
+      font-size: 3.5rem; font-weight: 800;
+      line-height: 1;
+      margin-bottom: 8px;
+      font-variant-numeric: tabular-nums;
+    }
+    .score-card.blue .team-score { color: var(--blue); }
+    .score-card.orange .team-score { color: var(--orange); }
+    .win-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: rgba(255,215,0,0.15);
+      color: var(--gold);
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .add-round-btn {
+      width: 100%;
+      margin-top: 12px;
+      padding: 10px;
+      border-radius: 10px;
+      border: none;
+      font-family: 'Tajawal', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s, box-shadow 0.2s;
+      position: relative;
+      overflow: hidden;
+      background: var(--green);
+      color: #fff;
+      z-index: 1;
+    }
+    .add-round-btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      right: 0;
+      width: var(--fill-percent, 0%);
+      transition: width 0.6s ease;
+      z-index: -1;
+      opacity: 0.85;
+    }
+    .add-round-btn.blue-team::before {
+      background: var(--blue);
+    }
+    .add-round-btn.orange-team::before {
+      background: var(--orange);
+    }
+    .add-round-btn:hover {
+      box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+    }
+    .add-round-btn:active {
+      transform: scale(0.95);
+    }
+
+    .stats-bar {
+      display: flex; justify-content: space-around;
+      padding: 12px 20px;
+      background: rgba(0,0,0,0.2);
+      margin: 0 20px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      color: var(--text-dim);
+    }
+    .stats-bar span { color: var(--text); font-weight: 600; }
+
+    .rounds-section { padding: 20px; flex: 1; }
+    .section-title {
+      font-size: 1rem; font-weight: 700;
+      margin-bottom: 16px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-dim);
+    }
+    .empty-state .empty-icon { font-size: 3rem; margin-bottom: 12px; opacity: 0.5; }
+    .round-item {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+      display: flex; align-items: center;
+      justify-content: space-between;
+      animation: fadeIn 0.3s ease;
+    }
+    .round-info { display: flex; align-items: center; gap: 16px; flex: 1; }
+    .round-num {
+      width: 32px; height: 32px;
+      background: rgba(0,212,255,0.1);
+      color: var(--blue);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 0.85rem;
+    }
+    .round-points { display: flex; gap: 20px; }
+    .round-points span { font-weight: 600; font-size: 1rem; }
+    .round-points .p1 { color: var(--blue); }
+    .round-points .p2 { color: var(--orange); }
+    .round-actions { display: flex; gap: 8px; }
+    .round-actions button {
+      width: 32px; height: 32px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--text-dim);
+      cursor: pointer;
+      font-size: 1rem;
+      transition: all 0.2s;
+    }
+    .round-actions button:hover { background: rgba(255,255,255,0.1); color: var(--text); }
+
+    /* History Screen */
+    #historyScreen {
+      position: fixed; top: 0; right: 0; bottom: 0; left: 0;
+      background: var(--bg-dark);
+      z-index: 150;
+      animation: slideInRight 0.3s ease;
+      padding-bottom: 20px;
+      overflow-y: auto;
+    }
+    .history-header {
+      display: flex; align-items: center; gap: 12px;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--card-border);
+      position: sticky; top: 0;
+      background: rgba(10,10,20,0.95);
+      backdrop-filter: blur(10px);
+      z-index: 10;
+    }
+    .history-title { font-size: 1.1rem; font-weight: 700; flex: 1; }
+    .clear-all-btn {
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--danger);
+      background: rgba(255,23,68,0.1);
+      color: var(--danger);
+      font-family: 'Tajawal', sans-serif;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .clear-all-btn:hover { background: rgba(255,23,68,0.2); }
+
+    .history-list { padding: 16px 20px; }
+    .history-item {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 12px;
+      position: relative;
+    }
+    .history-date {
+      font-size: 0.75rem; color: var(--text-dim);
+      margin-bottom: 8px;
+      direction: rtl;
+      unicode-bidi: plaintext;
+      text-align: right;
+    }
+    .history-teams {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .history-team { font-weight: 700; font-size: 1rem; }
+    .history-team.t1 { color: var(--blue); }
+    .history-team.t2 { color: var(--orange); }
+    .history-score { font-weight: 800; font-size: 1.2rem; }
+    .history-winner {
+      color: var(--gold);
+      font-weight: 600;
+      font-size: 0.9rem;
+      margin-bottom: 4px;
+    }
+    .history-meta { font-size: 0.8rem; color: var(--text-dim); }
+    .history-delete {
+      position: absolute; top: 12px; left: 12px;
+      width: 32px; height: 32px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--text-dim);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .history-delete:hover { background: rgba(255,23,68,0.1); color: var(--danger); }
+
+    /* Win Screen */
+    #winScreen {
+      position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+      background: linear-gradient(180deg, var(--bg-dark), var(--bg-mid));
+      z-index: 200;
+      display: none;
+      align-items: center; justify-content: center;
+      flex-direction: column;
+      text-align: center;
+      padding: 24px;
+    }
+    #winScreen.active { display: flex; }
+    .win-icon {
+      font-size: 4rem;
+      margin-bottom: 20px;
+      animation: float 3s ease-in-out infinite;
+      filter: drop-shadow(0 0 20px rgba(255,215,0,0.5));
+    }
+    .win-title { font-size: 1.5rem; color: var(--text-dim); margin-bottom: 8px; }
+    .winner-name {
+      font-size: 2.5rem; font-weight: 800;
+      background: linear-gradient(90deg, var(--gold), #ffaa00, var(--gold));
+      background-size: 200% auto;
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      animation: shine 3s linear infinite;
+      margin-bottom: 16px;
+    }
+    .final-score {
+      font-size: 1.2rem;
+      color: var(--text);
+      margin-bottom: 32px;
+      font-variant-numeric: tabular-nums;
+    }
+    .win-actions { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+    .win-actions button {
+      padding: 14px 24px;
+      border-radius: 14px;
+      border: 1px solid var(--card-border);
+      background: var(--card-bg);
+      color: var(--text);
+      font-family: 'Tajawal', sans-serif;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .win-actions button:hover { background: rgba(255,255,255,0.1); }
+    .win-actions .btn-gold {
+      background: linear-gradient(135deg, var(--gold), #ffaa00);
+      color: #000;
+      border: none;
+      font-weight: 700;
+    }
+    .win-actions .btn-gold:hover { box-shadow: 0 4px 20px rgba(255,215,0,0.3); }
+
+    /* Confetti */
+    .confetti-container {
+      position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+      pointer-events: none; z-index: 201; overflow: hidden;
+    }
+    .confetti {
+      position: absolute;
+      width: 10px; height: 10px;
+      top: -10px;
+      animation: confettiFall linear forwards;
+    }
+    .confetti.explode {
+      top: 50%; left: 50%;
+      animation: confettiExplode 1s ease-out forwards;
+    }
+
+    /* Modals */
+    .modal-overlay {
+      position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.7);
+      backdrop-filter: blur(5px);
+      z-index: 250;
+      display: none; align-items: center; justify-content: center;
+      padding: 20px;
+    }
+    .modal-overlay.active { display: flex; animation: fadeIn 0.2s; }
+    .modal {
+      background: linear-gradient(180deg, #1a1a2e, #16162a);
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      padding: 24px;
+      width: 100%; max-width: 360px;
+      animation: slideUp 0.3s ease;
+    }
+    .modal-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 20px; text-align: center; }
+    .modal-inputs { display: grid; grid-template-columns: 1fr; gap: 12px; margin-bottom: 20px; }
+    .modal-inputs.two-cols { grid-template-columns: 1fr 1fr; }
+    .modal-input-group label {
+      display: block; margin-bottom: 6px;
+      font-size: 0.85rem; font-weight: 500;
+    }
+    .modal-input-group label.blue { color: var(--blue); }
+    .modal-input-group label.orange { color: var(--orange); }
+    .modal-input-group input {
+      width: 100%; padding: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--card-border);
+      background: rgba(0,0,0,0.3);
+      color: var(--text);
+      font-family: 'Tajawal', sans-serif;
+      font-size: 1rem;
+      text-align: center;
+      outline: none;
+    }
+    .modal-input-group input:focus { border-color: var(--blue); }
+    .modal-actions { display: flex; gap: 10px; }
+    .modal-actions button {
+      flex: 1; padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--card-border);
+      background: transparent;
+      color: var(--text);
+      font-family: 'Tajawal', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .modal-actions button:hover { background: rgba(255,255,255,0.05); }
+    .modal-actions .btn-save {
+      background: var(--green);
+      color: #fff; border: none;
+    }
+    .modal-actions .btn-save:hover { background: #00b248; }
+
+    /* Toast */
+    .toast-container {
+      position: fixed; bottom: 40px;
+      left: 50%; transform: translateX(-50%);
+      z-index: 300;
+      display: flex; flex-direction: column;
+      gap: 8px; align-items: center;
+    }
+    .toast {
+      padding: 12px 24px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      animation: slideUp 0.3s ease, fadeIn 0.3s ease;
+      backdrop-filter: blur(10px);
+      white-space: nowrap;
+    }
+    .toast.ok { background: rgba(0,200,83,0.2); color: var(--green); border: 1px solid rgba(0,200,83,0.3); }
+    .toast.warn { background: rgba(255,171,0,0.2); color: #ffab00; border: 1px solid rgba(255,171,0,0.3); }
+    .toast.bad { background: rgba(255,23,68,0.2); color: var(--danger); border: 1px solid rgba(255,23,68,0.3); }
+
+    /* Confirm Modal */
+    .confirm-text { text-align: center; color: var(--text-dim); margin-bottom: 20px; font-size: 0.9rem; line-height: 1.6; }
+    .confirm-text strong { color: var(--text); }
+
+    /* Domino Scanner Buttons */
+    .domino-btns {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+    .domino-btns button {
+      padding: 10px 4px;
+      border-radius: 8px;
+      border: 1px solid var(--card-border);
+      background: var(--card-bg);
+      color: var(--text);
+      font-family: 'Tajawal', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .domino-btns button:hover {
+      background: rgba(255,255,255,0.1);
+      transform: scale(1.05);
+    }
+    .domino-btns button:active {
+      transform: scale(0.95);
+      background: var(--blue);
+      color: #000;
+    }
+    #bottomBtns button:active {
+      background: var(--orange);
+      color: #fff;
+    }
+    .stone-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(0,212,255,0.15);
+      color: var(--blue);
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin: 2px;
+      border: 1px solid rgba(0,212,255,0.2);
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 3px; }
+  </style>
+</head>
+<body>
+
+  <!-- Start Screen -->
+  <div id="startScreen" class="screen active">
+    <div class="logo-domino">🁐</div>
+    <h1 class="app-title">دومينو</h1>
+    <p class="app-subtitle">حاسبة النقاط للفريقين</p>
+    <div class="input-card">
+      <div class="input-group">
+        <label class="blue">الفريق الأول</label>
+        <input type="text" id="team1Name" value="الفريق الأول" placeholder="اسم الفريق الأول">
+      </div>
+      <div class="input-group">
+        <label class="orange">الفريق الثاني</label>
+        <input type="text" id="team2Name" value="الفريق الثاني" placeholder="اسم الفريق الثاني">
+      </div>
+      <button class="btn-primary" onclick="startGame(event)">🚀 ابدأ المباراة</button>
+    </div>
+    <div class="signature">
+      صُنع بإتقان بواسطة <span>djimi marine</span>
+    </div>
+  </div>
+
+  <!-- Game Screen -->
+  <div id="gameScreen" class="screen">
+    <div class="app-bar">
+      <div class="app-bar-title">
+        <span style="font-size:1.4rem;">🁐</span>
+        <span>دومينو</span>
+      </div>
+      <div class="app-bar-actions">
+        <button class="icon-btn" onclick="confirmNextMatch()" title="المباراة التالية">🔄</button>
+        <button class="icon-btn" onclick="confirmNewGameFromBar()" title="بدء جديد">🏠</button>
+        <button class="icon-btn" onclick="openHistory()" title="السجل">📜</button>
+      </div>
+    </div>
+
+    <div class="score-grid">
+      <div class="score-card blue" id="card1">
+        <div class="team-name" id="displayTeam1">الفريق الأول</div>
+        <div class="team-score" id="score1">0</div>
+        <div class="win-badge" id="wins1">🏆 0 فوز</div>
+        <button class="add-round-btn blue-team" id="addBtn1" onclick="openRoundModal(1)">+</button>
+      </div>
+      <div class="score-card orange" id="card2">
+        <div class="team-name" id="displayTeam2">الفريق الثاني</div>
+        <div class="team-score" id="score2">0</div>
+        <div class="win-badge" id="wins2">🏆 0 فوز</div>
+        <button class="add-round-btn orange-team" id="addBtn2" onclick="openRoundModal(2)">+</button>
+      </div>
+    </div>
+
+    <div class="stats-bar">
+      <div>الفريق 1: <span id="stat1">0</span></div>
+      <div>الفريق 2: <span id="stat2">0</span></div>
+      <div>الجولات: <span id="statRounds">0</span></div>
+    </div>
+
+    <div class="rounds-section">
+      <div class="section-title">🎯 الجولات</div>
+      <div id="roundsList">
+        <div class="empty-state">
+          <div class="empty-icon">🎯</div>
+          <div>لم تُلعب أي جولة بعد</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- History Screen -->
+  <div id="historyScreen" style="display:none;">
+    <div class="history-header">
+      <button class="icon-btn" onclick="closeHistory()">→</button>
+      <div class="history-title">📜 سجل المباريات</div>
+      <button class="clear-all-btn" onclick="clearAllHistory()">🗑️ حذف الكل</button>
+    </div>
+    <div class="history-list" id="historyList">
+      <div class="empty-state">
+        <div class="empty-icon" style="font-size:3rem;">📭</div>
+        <div>لا يوجد سجل بعد</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Win Screen -->
+  <div id="winScreen">
+    <div class="confetti-container" id="confettiContainer"></div>
+    <div class="win-icon">🁐</div>
+    <div class="win-title">مبروك! الفائز هو</div>
+    <div class="winner-name" id="winnerName">-</div>
+    <div class="final-score" id="finalScore">-</div>
+    <div class="win-actions">
+      <button onclick="closeWinScreen()">📋 العودة للجولات</button>
+      <button class="btn-gold" onclick="confirmNextMatch()">🔄 مباراة جديدة</button>
+    </div>
+  </div>
+
+
+  <!-- Domino Scanner Modal -->
+  <div class="modal-overlay" id="cameraModal">
+    <div class="modal" style="max-width:420px;">
+      <div class="modal-title">📷 مسح حجارة الدومينو</div>
+
+      <!-- Camera / Preview Area -->
+      <div style="margin-bottom:12px; text-align:center; position:relative;">
+        <video id="cameraVideo" autoplay playsinline style="width:100%; border-radius:12px; display:none; background:#000;"></video>
+        <canvas id="cameraCanvas" style="display:none;"></canvas>
+        <img id="cameraPreview" style="width:100%; border-radius:12px; display:none; background:#000;" />
+        <div id="cameraPlaceholder" style="padding:30px 20px; color:var(--text-dim);">
+          <div style="font-size:2.5rem; margin-bottom:8px;">🁐</div>
+          <div style="font-size:0.9rem;">التقط صورة لحجارة الدومينو</div>
+          <div style="font-size:0.75rem; margin-top:6px; opacity:0.6;">ثم أضف الحجارة يدوياً أو جرب المسح التلقائي</div>
+        </div>
+      </div>
+
+      <!-- Stones List & Total -->
+      <div id="stonesList" style="background:rgba(0,0,0,0.2); border-radius:12px; padding:12px; margin-bottom:12px; min-height:40px; text-align:center; color:var(--text-dim); font-size:0.85rem;">
+        لم تُضف أي حجارة بعد
+      </div>
+      <div style="text-align:center; margin-bottom:12px;">
+        <div style="font-size:0.8rem; color:var(--text-dim);">المجموع</div>
+        <div id="dominoTotal" style="font-size:2.5rem; font-weight:800; color:var(--green);">0</div>
+      </div>
+
+      <!-- Auto Scan Status -->
+      <div id="scanStatus" style="text-align:center; color:var(--blue); font-size:0.85rem; margin-bottom:10px; min-height:20px; display:none;"></div>
+
+      <!-- Domino Buttons -->
+      <div style="margin-bottom:12px;">
+        <div style="font-size:0.8rem; color:var(--text-dim); margin-bottom:6px; text-align:center;">🎯 اضغط على النقاط العلوية ثم السفلية</div>
+        <div id="topLabel" style="font-size:0.75rem; color:var(--blue); text-align:center; margin-bottom:4px;">اختر النقاط العلوية</div>
+        <div class="domino-btns" id="topBtns">
+          <button onclick="selectHalf(0)">0</button>
+          <button onclick="selectHalf(1)">1</button>
+          <button onclick="selectHalf(2)">2</button>
+          <button onclick="selectHalf(3)">3</button>
+          <button onclick="selectHalf(4)">4</button>
+          <button onclick="selectHalf(5)">5</button>
+          <button onclick="selectHalf(6)">6</button>
+        </div>
+        <div id="bottomLabel" style="font-size:0.75rem; color:var(--orange); text-align:center; margin:8px 0 4px; display:none;">اختر النقاط السفلية</div>
+        <div class="domino-btns" id="bottomBtns" style="display:none;">
+          <button onclick="confirmStone(0)">0</button>
+          <button onclick="confirmStone(1)">1</button>
+          <button onclick="confirmStone(2)">2</button>
+          <button onclick="confirmStone(3)">3</button>
+          <button onclick="confirmStone(4)">4</button>
+          <button onclick="confirmStone(5)">5</button>
+          <button onclick="confirmStone(6)">6</button>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="modal-actions" style="flex-wrap:wrap; gap:6px;">
+        <button onclick="closeCameraModal()" style="flex:1;">إلغاء</button>
+        <button onclick="startCamera()" id="btnStartCam" style="flex:1;">📷 كاميرا</button>
+        <button onclick="capturePhoto()" id="btnCapture" style="display:none; flex:1; background:var(--blue); color:#fff; border:none;">📸 التقاط</button>
+        <button onclick="autoScanDomino()" id="btnAutoScan" style="display:none; flex:1; background:var(--gold); color:#000; border:none; font-weight:700;">✨ مسح تلقائي</button>
+        <button onclick="undoLastStone()" id="btnUndo" style="display:none; flex:1;">↩️ تراجع</button>
+        <button onclick="confirmDominoTotal()" id="btnConfirmTotal" class="btn-save" style="display:none; flex:2;">✅ تأكيد المجموع</button>
+      </div>
+    </div>
+  </div>
+  <!-- Round Modal -->
+  <div class="modal-overlay" id="roundModal">
+    <div class="modal">
+      <div class="modal-title" id="roundModalTitle">إضافة جولة جديدة</div>
+      <div class="modal-inputs" id="modalInputs">
+        <div class="modal-input-group" id="group1">
+          <label class="blue" id="modalLabel1">الفريق 1</label>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <input type="number" id="roundPoints1" min="0" placeholder="0" onkeydown="if(event.key==='Enter')saveRound()" style="flex:1;">
+            <button type="button" onclick="openCameraForTeam(1)" style="width:40px;height:40px;border-radius:10px;border:1px solid var(--card-border);background:var(--card-bg);color:var(--blue);font-size:1.2rem;cursor:pointer;flex-shrink:0;">📷</button>
+          </div>
+        </div>
+        <div class="modal-input-group" id="group2">
+          <label class="orange" id="modalLabel2">الفريق 2</label>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <input type="number" id="roundPoints2" min="0" placeholder="0" onkeydown="if(event.key==='Enter')saveRound()" style="flex:1;">
+            <button type="button" onclick="openCameraForTeam(2)" style="width:40px;height:40px;border-radius:10px;border:1px solid var(--card-border);background:var(--card-bg);color:var(--orange);font-size:1.2rem;cursor:pointer;flex-shrink:0;">📷</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button onclick="closeRoundModal()">إلغاء</button>
+        <button class="btn-save" onclick="saveRound()">💾 حفظ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Modal -->
+  <div class="modal-overlay" id="confirmModal">
+    <div class="modal">
+      <div class="modal-title" id="confirmTitle">تأكيد</div>
+      <div class="confirm-text" id="confirmText">هل أنت متأكد؟</div>
+      <div class="modal-actions">
+        <button onclick="closeConfirmModal()">إلغاء</button>
+        <button class="btn-save" id="confirmBtn" onclick="confirmAction()">تأكيد</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script>
+    // ========== STATE ==========
+    const TARGET = 100;
+    const STORAGE_KEY = 'domino_v3';
+    const HISTORY_KEY = 'domino_history';
+
+    let state = {
+      team1: 'الفريق الأول',
+      team2: 'الفريق الثاني',
+      score1: 0,
+      score2: 0,
+      rounds: [],
+      editingRound: null,
+      addingTeam: null,
+      currentScreen: 'startScreen',
+      wins1: 0,
+      wins2: 0
+    };
+
+    let confirmCallback = null;
+
+    // ========== INIT ==========
+    function init() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try {
+          const data = JSON.parse(saved);
+          if (data.team1 && data.team2) {
+            document.getElementById('team1Name').value = data.team1;
+            document.getElementById('team2Name').value = data.team2;
+          }
+          state = { ...state, ...data };
+          // Ensure wins counters exist
+          if (typeof state.wins1 === 'undefined') state.wins1 = 0;
+          if (typeof state.wins2 === 'undefined') state.wins2 = 0;
+
+          if (state.currentScreen && state.currentScreen !== 'startScreen') {
+            showScreen(state.currentScreen);
+            renderAll();
+          } else {
+            showScreen('startScreen');
+          }
+        } catch(e) {
+          showScreen('startScreen');
+        }
+      } else {
+        showScreen('startScreen');
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function getHistory() {
+      try { return JSON.parse(localStorage.getItem(HISTORY_KEY)) || []; } catch(e) { return []; }
+    }
+    function setHistory(h) { localStorage.setItem(HISTORY_KEY, JSON.stringify(h)); }
+
+    function calcWins(teamName) {
+      // Use state wins counters (resettable), not history count
+      if (teamName === state.team1) return state.wins1 || 0;
+      if (teamName === state.team2) return state.wins2 || 0;
+      return 0;
+    }
+
+    // ========== NAVIGATION ==========
+    function showScreen(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      state.currentScreen = id;
+      saveState();
+    }
+
+    function startGame(e) {
+      createRipple(e);
+      const t1 = document.getElementById('team1Name').value.trim() || 'الفريق الأول';
+      const t2 = document.getElementById('team2Name').value.trim() || 'الفريق الثاني';
+      state.team1 = t1; state.team2 = t2;
+      state.score1 = 0; state.score2 = 0; state.rounds = [];
+      saveState();
+      showScreen('gameScreen');
+      renderAll();
+      vibrate(50);
+    }
+
+    // ========== RENDER ==========
+    function renderAll() {
+      document.getElementById('displayTeam1').textContent = state.team1;
+      document.getElementById('displayTeam2').textContent = state.team2;
+      document.getElementById('modalLabel1').textContent = state.team1;
+      document.getElementById('modalLabel2').textContent = state.team2;
+
+      animateScore('score1', state.score1);
+      animateScore('score2', state.score2);
+
+      document.getElementById('wins1').innerHTML = '🏆 ' + calcWins(state.team1) + ' فوز';
+      document.getElementById('wins2').innerHTML = '🏆 ' + calcWins(state.team2) + ' فوز';
+
+      // Fill buttons horizontally based on score percentage
+      const pct1 = Math.min(state.score1 / TARGET * 100, 100);
+      const pct2 = Math.min(state.score2 / TARGET * 100, 100);
+      document.getElementById('addBtn1').style.setProperty('--fill-percent', pct1 + '%');
+      document.getElementById('addBtn2').style.setProperty('--fill-percent', pct2 + '%');
+
+      document.getElementById('stat1').textContent = state.score1;
+      document.getElementById('stat2').textContent = state.score2;
+      document.getElementById('statRounds').textContent = state.rounds.length;
+
+      const c1 = document.getElementById('card1');
+      const c2 = document.getElementById('card2');
+      c1.classList.toggle('winner', state.score1 >= TARGET);
+      c2.classList.toggle('winner', state.score2 >= TARGET);
+
+      renderRounds();
+    }
+
+    function animateScore(id, value) {
+      const el = document.getElementById(id);
+      const old = parseInt(el.textContent) || 0;
+      if (old !== value) {
+        el.style.animation = 'none';
+        el.offsetHeight; // reflow
+        el.style.animation = 'popIn 0.4s ease';
+        el.textContent = value;
+      }
+    }
+
+    function renderRounds() {
+      const list = document.getElementById('roundsList');
+      if (state.rounds.length === 0) {
+        list.innerHTML = `<div class="empty-state"><div class="empty-icon">🎯</div><div>لم تُلعب أي جولة بعد</div></div>`;
+        return;
+      }
+      list.innerHTML = state.rounds.map((r, i) => `
+        <div class="round-item">
+          <div class="round-info">
+            <div class="round-num">${i + 1}</div>
+            <div class="round-points">
+              <span class="p1">${r.p1}</span>
+              <span style="color:var(--text-dim)">-</span>
+              <span class="p2">${r.p2}</span>
+            </div>
+          </div>
+          <div class="round-actions">
+            <button onclick="editRound(${i})" title="تعديل">✏️</button>
+            <button onclick="deleteRound(${i})" title="حذف">🗑️</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ========== ROUNDS ==========
+    function openRoundModal(team = null) {
+      state.editingRound = null;
+      state.addingTeam = team;
+      document.getElementById('roundModalTitle').textContent = 'إضافة جولة جديدة';
+      document.getElementById('roundPoints1').value = '';
+      document.getElementById('roundPoints2').value = '';
+
+      const group1 = document.getElementById('group1');
+      const group2 = document.getElementById('group2');
+      const inputs = document.getElementById('modalInputs');
+
+      if (team === 1) {
+        group1.style.display = 'block';
+        group2.style.display = 'none';
+        inputs.classList.remove('two-cols');
+        setTimeout(() => document.getElementById('roundPoints1').focus(), 100);
+      } else if (team === 2) {
+        group1.style.display = 'none';
+        group2.style.display = 'block';
+        inputs.classList.remove('two-cols');
+        setTimeout(() => document.getElementById('roundPoints2').focus(), 100);
+      } else {
+        group1.style.display = 'block';
+        group2.style.display = 'block';
+        inputs.classList.add('two-cols');
+        setTimeout(() => document.getElementById('roundPoints1').focus(), 100);
+      }
+
+      document.getElementById('roundModal').classList.add('active');
+    }
+
+    function editRound(index) {
+      state.editingRound = index;
+      state.addingTeam = null;
+      const r = state.rounds[index];
+      document.getElementById('roundModalTitle').textContent = 'تعديل الجولة ' + (index + 1);
+      document.getElementById('roundPoints1').value = r.p1;
+      document.getElementById('roundPoints2').value = r.p2;
+
+      document.getElementById('group1').style.display = 'block';
+      document.getElementById('group2').style.display = 'block';
+      document.getElementById('modalInputs').classList.add('two-cols');
+
+      document.getElementById('roundModal').classList.add('active');
+    }
+
+    function closeRoundModal() {
+      document.getElementById('roundModal').classList.remove('active');
+      state.editingRound = null;
+      state.addingTeam = null;
+    }
+
+    function saveRound() {
+      let p1 = parseInt(document.getElementById('roundPoints1').value) || 0;
+      let p2 = parseInt(document.getElementById('roundPoints2').value) || 0;
+
+      if (state.addingTeam === 1) {
+        p2 = 0;
+      } else if (state.addingTeam === 2) {
+        p1 = 0;
+      }
+
+      if (p1 < 0 || p2 < 0) { toast('النقاط لا يمكن أن تكون سالبة', 'bad'); return; }
+
+      if (state.editingRound !== null) {
+        const old = state.rounds[state.editingRound];
+        state.score1 = state.score1 - old.p1 + p1;
+        state.score2 = state.score2 - old.p2 + p2;
+        state.rounds[state.editingRound] = { p1, p2 };
+      } else {
+        state.score1 += p1;
+        state.score2 += p2;
+        state.rounds.push({ p1, p2 });
+      }
+
+      saveState();
+      renderAll();
+      closeRoundModal();
+      vibrate(30);
+      toast(state.editingRound !== null ? 'تم تعديل الجولة' : 'تمت إضافة الجولة', 'ok');
+
+      checkWin();
+    }
+
+    function deleteRound(index) {
+      showConfirm('حذف الجولة', 'هل أنت متأكد من حذف هذه الجولة؟', () => {
+        const r = state.rounds[index];
+        state.score1 -= r.p1;
+        state.score2 -= r.p2;
+        state.rounds.splice(index, 1);
+        saveState();
+        renderAll();
+        vibrate(40);
+        toast('تم حذف الجولة', 'warn');
+      });
+    }
+
+    // ========== WIN ==========
+    function checkWin() {
+      if (state.score1 >= TARGET || state.score2 >= TARGET) {
+        const winner = state.score1 >= TARGET ? state.team1 : state.team2;
+        const loser = state.score1 >= TARGET ? state.team2 : state.team1;
+        const wScore = state.score1 >= TARGET ? state.score1 : state.score2;
+        const lScore = state.score1 >= TARGET ? state.score2 : state.score1;
+
+        // Increment wins in state
+        if (winner === state.team1) state.wins1 = (state.wins1 || 0) + 1;
+        else state.wins2 = (state.wins2 || 0) + 1;
+
+        // Save to history
+        const history = getHistory();
+        history.unshift({
+          id: Date.now(),
+          date: formatArabicDate(),
+          team1: state.team1,
+          team2: state.team2,
+          score1: state.score1,
+          score2: state.score2,
+          winner: winner,
+          rounds: state.rounds.length
+        });
+        setHistory(history);
+        saveState();
+
+        document.getElementById('winnerName').textContent = winner;
+        document.getElementById('finalScore').textContent = `${winner} ${wScore} - ${lScore} ${loser}`;
+        document.getElementById('winScreen').classList.add('active');
+        vibrate([100, 50, 100, 50, 200]);
+        launchConfetti();
+      }
+    }
+
+    function closeWinScreen() {
+      document.getElementById('winScreen').classList.remove('active');
+      document.getElementById('confettiContainer').innerHTML = '';
+      renderAll();
+    }
+
+    // ========== HISTORY ==========
+    function openHistory() {
+      const h = getHistory();
+      const list = document.getElementById('historyList');
+      if (h.length === 0) {
+        list.innerHTML = `<div class="empty-state"><div class="empty-icon" style="font-size:3rem;">📭</div><div>لا يوجد سجل بعد</div></div>`;
+      } else {
+        list.innerHTML = h.map(m => `
+          <div class="history-item">
+            <button class="history-delete" onclick="deleteMatch(${m.id})">🗑️</button>
+            <div class="history-date">${m.date}</div>
+            <div class="history-teams">
+              <span class="history-team t1">${m.team1}</span>
+              <span class="history-score">${m.score1} - ${m.score2}</span>
+              <span class="history-team t2">${m.team2}</span>
+            </div>
+            <div class="history-winner">🏆 الفائز: ${m.winner}</div>
+            <div class="history-meta">عدد الجولات: ${m.rounds}</div>
+          </div>
+        `).join('');
+      }
+      document.getElementById('historyScreen').style.display = 'block';
+    }
+
+    function closeHistory() {
+      document.getElementById('historyScreen').style.display = 'none';
+      renderAll();
+    }
+
+    function deleteMatch(id) {
+      showConfirm('حذف المباراة', 'هل أنت متأكد من حذف هذه المباراة من السجل؟', () => {
+        let h = getHistory().filter(m => m.id !== id);
+        setHistory(h);
+        openHistory();
+        toast('تم حذف المباراة', 'warn');
+      });
+    }
+
+    function clearAllHistory() {
+      showConfirm('حذف كل السجل', 'هل أنت متأكد من حذف كل سجل المباريات؟ لا يمكن التراجع.', () => {
+        setHistory([]);
+        openHistory();
+        renderAll();
+        toast('تم حذف كل السجل', 'ok');
+      });
+    }
+
+    // ========== NEW TOOLBAR ACTIONS ==========
+    function confirmNextMatch() {
+      showConfirm('المباراة التالية', 'هل تريد بدء مباراة جديدة بنفس الفرق <strong>' + state.team1 + '</strong> و <strong>' + state.team2 + '</strong>؟<br><br>سيتم حفظ النتيجة الحالية في السجل.', () => {
+        if (state.rounds.length > 0 && state.score1 < TARGET && state.score2 < TARGET) {
+          const matchWinner = state.score1 > state.score2 ? state.team1 : (state.score2 > state.score1 ? state.team2 : 'تعادل');
+          if (matchWinner === state.team1) state.wins1 = (state.wins1 || 0) + 1;
+          else if (matchWinner === state.team2) state.wins2 = (state.wins2 || 0) + 1;
+          const history = getHistory();
+          history.unshift({
+            id: Date.now(),
+            date: formatArabicDate(),
+            team1: state.team1,
+            team2: state.team2,
+            score1: state.score1,
+            score2: state.score2,
+            winner: matchWinner,
+            rounds: state.rounds.length
+          });
+          setHistory(history);
+          saveState();
+        }
+        newGameSameTeams();
+      });
+    }
+
+    function confirmNewGameFromBar() {
+      showConfirm('بدء لعبة جديدة', 'هل تريد العودة لشاشة البداية وبدء لعبة جديدة؟<br><br>سيتم حذف الجولات وعدد الانتصارات فقط. السجل يبقى محفوظاً.', () => {
+        localStorage.removeItem(STORAGE_KEY);
+        state = {
+          team1: 'الفريق الأول',
+          team2: 'الفريق الثاني',
+          score1: 0,
+          score2: 0,
+          rounds: [],
+          editingRound: null,
+          addingTeam: null,
+          currentScreen: 'startScreen',
+          wins1: 0,
+          wins2: 0
+        };
+        document.getElementById('team1Name').value = 'الفريق الأول';
+        document.getElementById('team2Name').value = 'الفريق الثاني';
+        closeWinScreen();
+        showScreen('startScreen');
+        toast('تم حذف الجولات والانتصارات. السجل محفوظ.', 'ok');
+      });
+    }
+
+    function newGameSameTeams() {
+      state.score1 = 0; state.score2 = 0; state.rounds = [];
+      // Note: wins1/wins2 are NOT reset here so they persist across "Next Match"
+      saveState();
+      closeWinScreen();
+      showScreen('gameScreen');
+      renderAll();
+      toast('بدأت مباراة جديدة', 'ok');
+    }
+
+    // ========== CONFIRM ==========
+    function showConfirm(title, text, callback) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmText').innerHTML = text;
+      confirmCallback = callback;
+      document.getElementById('confirmModal').classList.add('active');
+    }
+    function closeConfirmModal() {
+      document.getElementById('confirmModal').classList.remove('active');
+      confirmCallback = null;
+    }
+    function confirmAction() {
+      if (confirmCallback) confirmCallback();
+      closeConfirmModal();
+    }
+
+    // ========== TOAST ==========
+    function toast(msg, type = 'ok') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      el.className = 'toast ' + type;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 2500);
+    }
+
+    // ========== EFFECTS ==========
+    function createRipple(e) {
+      const btn = e.currentTarget;
+      const circle = document.createElement('span');
+      const d = Math.max(btn.clientWidth, btn.clientHeight);
+      circle.style.width = circle.style.height = d + 'px';
+      circle.style.left = (e.clientX - btn.getBoundingClientRect().left - d/2) + 'px';
+      circle.style.top = (e.clientY - btn.getBoundingClientRect().top - d/2) + 'px';
+      circle.classList.add('ripple');
+      btn.appendChild(circle);
+      setTimeout(() => circle.remove(), 600);
+    }
+
+    function vibrate(pattern) {
+      if (navigator.vibrate) navigator.vibrate(pattern);
+    }
+
+    function launchConfetti() {
+      const container = document.getElementById('confettiContainer');
+      const colors = ['#00d4ff', '#ff6b35', '#ffd700', '#00c853', '#ff1744', '#aa00ff', '#ffea00'];
+      // Fall confetti
+      for (let i = 0; i < 100; i++) {
+        const c = document.createElement('div');
+        c.className = 'confetti';
+        c.style.left = Math.random() * 100 + '%';
+        c.style.background = colors[Math.floor(Math.random() * colors.length)];
+        c.style.animationDuration = (2 + Math.random() * 3) + 's';
+        c.style.animationDelay = (Math.random() * 2) + 's';
+        c.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+        c.style.width = (6 + Math.random() * 8) + 'px';
+        c.style.height = (6 + Math.random() * 8) + 'px';
+        container.appendChild(c);
+      }
+      // Explode confetti
+      for (let i = 0; i < 80; i++) {
+        const c = document.createElement('div');
+        c.className = 'confetti explode';
+        c.style.background = colors[Math.floor(Math.random() * colors.length)];
+        const angle = Math.random() * Math.PI * 2;
+        const dist = 100 + Math.random() * 300;
+        c.style.setProperty('--tx', Math.cos(angle) * dist + 'px');
+        c.style.setProperty('--ty', Math.sin(angle) * dist + 'px');
+        c.style.animationDuration = (0.8 + Math.random() * 0.6) + 's';
+        c.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+        container.appendChild(c);
+      }
+    }
+
+    // ========== KEYBOARD ==========
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeRoundModal();
+        closeConfirmModal();
+        if (document.getElementById('historyScreen').style.display === 'block') closeHistory();
+      }
+    });
+
+    // ========== SERVICE WORKER ==========
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
+
+    function formatArabicDate(date) {
+      const days = ['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+      var d = date ? new Date(date) : new Date();
+      var dayName = days[d.getDay()];
+      var day = d.getDate();
+      var month = d.getMonth() + 1;
+      var year = d.getFullYear();
+      return dayName + " " + day + "/" + month + "/" + year;
+    }
+
+
+    // ========== DOMINO SCANNER ==========
+    let cameraStream = null;
+    let ocrTargetTeam = null;
+    let scannerStones = [];
+    let scannerTop = null;
+    let scannerCanvasData = null;
+
+    function openCameraForTeam(team) {
+      ocrTargetTeam = team;
+      scannerStones = [];
+      scannerTop = null;
+      scannerCanvasData = null;
+      updateScannerUI();
+
+      document.getElementById('cameraModal').classList.add('active');
+      document.getElementById('cameraVideo').style.display = 'none';
+      document.getElementById('cameraPreview').style.display = 'none';
+      document.getElementById('cameraPlaceholder').style.display = 'block';
+      document.getElementById('btnStartCam').style.display = 'inline-flex';
+      document.getElementById('btnCapture').style.display = 'none';
+      document.getElementById('btnAutoScan').style.display = 'none';
+      document.getElementById('btnUndo').style.display = 'none';
+      document.getElementById('btnConfirmTotal').style.display = 'none';
+      document.getElementById('scanStatus').style.display = 'none';
+      document.getElementById('topLabel').style.display = 'block';
+      document.getElementById('topBtns').style.display = 'grid';
+      document.getElementById('bottomLabel').style.display = 'none';
+      document.getElementById('bottomBtns').style.display = 'none';
+    }
+
+    function closeCameraModal() {
+      stopCamera();
+      document.getElementById('cameraModal').classList.remove('active');
+      ocrTargetTeam = null;
+      scannerStones = [];
+      scannerTop = null;
+    }
+
+    async function startCamera() {
+      try {
+        cameraStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } }
+        });
+        const video = document.getElementById('cameraVideo');
+        video.srcObject = cameraStream;
+        video.style.display = 'block';
+        document.getElementById('cameraPlaceholder').style.display = 'none';
+        document.getElementById('btnStartCam').style.display = 'none';
+        document.getElementById('btnCapture').style.display = 'inline-flex';
+      } catch (err) {
+        toast('تعذر فتح الكاميرا، تأكد من إعطاء الإذن', 'bad');
+      }
+    }
+
+    function stopCamera() {
+      if (cameraStream) {
+        cameraStream.getTracks().forEach(t => t.stop());
+        cameraStream = null;
+      }
+      const video = document.getElementById('cameraVideo');
+      video.srcObject = null;
+      video.style.display = 'none';
+    }
+
+    function capturePhoto() {
+      const video = document.getElementById('cameraVideo');
+      const canvas = document.getElementById('cameraCanvas');
+      const preview = document.getElementById('cameraPreview');
+
+      if (!video.videoWidth) return;
+
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(video, 0, 0);
+      scannerCanvasData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+
+      stopCamera();
+      video.style.display = 'none';
+      preview.src = canvas.toDataURL('image/png');
+      preview.style.display = 'block';
+      document.getElementById('btnCapture').style.display = 'none';
+      document.getElementById('btnAutoScan').style.display = 'inline-flex';
+    }
+
+    // Auto-scan using canvas pixel analysis
+    function autoScanDomino() {
+      if (!scannerCanvasData) return;
+
+      const status = document.getElementById('scanStatus');
+      status.style.display = 'block';
+      status.textContent = '🔍 جاري تحليل الصورة...';
+      status.style.color = 'var(--blue)';
+
+      setTimeout(() => {
+        const data = scannerCanvasData.data;
+        const w = scannerCanvasData.width;
+        const h = scannerCanvasData.height;
+
+        // Split into top and bottom halves
+        const midY = Math.floor(h / 2);
+
+        // Helper: check darkness in a grid cell
+        function countDotsInHalf(yStart, yEnd) {
+          const rows = 3;
+          const cols = 3;
+          const cellH = Math.floor((yEnd - yStart) / rows);
+          const cellW = Math.floor(w / cols);
+          let dots = 0;
+
+          // Positions for standard domino dot layout
+          const positions = [
+            {r:0, c:0}, {r:0, c:1}, {r:0, c:2},
+            {r:1, c:0}, {r:1, c:1}, {r:1, c:2},
+            {r:2, c:0}, {r:2, c:1}, {r:2, c:2}
+          ];
+
+          for (let p of positions) {
+            const cx = Math.floor((p.c + 0.5) * cellW);
+            const cy = yStart + Math.floor((p.r + 0.5) * cellH);
+            const radius = Math.min(cellW, cellH) / 3;
+
+            let darkPixels = 0;
+            let totalPixels = 0;
+
+            for (let dy = -radius; dy <= radius; dy++) {
+              for (let dx = -radius; dx <= radius; dx++) {
+                const px = Math.min(Math.max(cx + dx, 0), w - 1);
+                const py = Math.min(Math.max(cy + dy, 0), h - 1);
+                const idx = (py * w + px) * 4;
+                const brightness = (data[idx] + data[idx+1] + data[idx+2]) / 3;
+                if (brightness < 80) darkPixels++;
+                totalPixels++;
+              }
+            }
+
+            if (totalPixels > 0 && (darkPixels / totalPixels) > 0.25) {
+              dots++;
+            }
+          }
+
+          return Math.min(dots, 6);
+        }
+
+        const topDots = countDotsInHalf(0, midY);
+        const bottomDots = countDotsInHalf(midY, h);
+
+        status.style.display = 'none';
+
+        if (topDots >= 0 && bottomDots >= 0) {
+          scannerStones.push({ top: topDots, bottom: bottomDots });
+          updateScannerUI();
+          toast('تم اكتشاف حجر: ' + topDots + '|' + bottomDots, 'ok');
+        } else {
+          status.textContent = '❌ لم يتم التعرف على الحجر بوضوح';
+          status.style.color = 'var(--danger)';
+          toast('حاول التقاط صورة أوضح لحجر واحد', 'warn');
+        }
+      }, 300);
+    }
+
+    function selectHalf(n) {
+      scannerTop = n;
+      document.getElementById('topLabel').style.display = 'none';
+      document.getElementById('topBtns').style.display = 'none';
+      document.getElementById('bottomLabel').style.display = 'block';
+      document.getElementById('bottomBtns').style.display = 'grid';
+    }
+
+    function confirmStone(bottom) {
+      if (scannerTop !== null) {
+        scannerStones.push({ top: scannerTop, bottom: bottom });
+        scannerTop = null;
+        document.getElementById('topLabel').style.display = 'block';
+        document.getElementById('topBtns').style.display = 'grid';
+        document.getElementById('bottomLabel').style.display = 'none';
+        document.getElementById('bottomBtns').style.display = 'none';
+        updateScannerUI();
+        toast('أضيف حجر ' + scannerStones[scannerStones.length-1].top + '|' + bottom, 'ok');
+      }
+    }
+
+    function undoLastStone() {
+      if (scannerStones.length > 0) {
+        scannerStones.pop();
+        updateScannerUI();
+      }
+    }
+
+    function updateScannerUI() {
+      const list = document.getElementById('stonesList');
+      const totalEl = document.getElementById('dominoTotal');
+
+      if (scannerStones.length === 0) {
+        list.innerHTML = 'لم تُضف أي حجارة بعد';
+        list.style.color = 'var(--text-dim)';
+        totalEl.textContent = '0';
+        document.getElementById('btnUndo').style.display = 'none';
+        document.getElementById('btnConfirmTotal').style.display = 'none';
+      } else {
+        let total = 0;
+        const tags = scannerStones.map((s, i) => {
+          const sum = s.top + s.bottom;
+          total += sum;
+          return '<span class="stone-tag">' + s.top + '|' + s.bottom + ' = ' + sum + '</span>';
+        }).join('');
+        list.innerHTML = tags;
+        list.style.color = 'var(--text)';
+        totalEl.textContent = total;
+        document.getElementById('btnUndo').style.display = 'inline-flex';
+        document.getElementById('btnConfirmTotal').style.display = 'inline-flex';
+      }
+    }
+
+    function confirmDominoTotal() {
+      if (scannerStones.length === 0) return;
+      let total = 0;
+      scannerStones.forEach(s => { total += s.top + s.bottom; });
+
+      if (ocrTargetTeam === 1) {
+        document.getElementById('roundPoints1').value = total;
+      } else if (ocrTargetTeam === 2) {
+        document.getElementById('roundPoints2').value = total;
+      }
+      closeCameraModal();
+      toast('تم إدخال مجموع الحجارة: ' + total, 'ok');
+    }
+
+    // Init
+    init();
+  </script>
+  <!-- Tesseract.js for OCR -->
+</body>
+</html>
